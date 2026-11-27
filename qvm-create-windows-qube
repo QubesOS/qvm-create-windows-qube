@@ -43,15 +43,15 @@ wait_for_shutdown_or_qwt() {
 }
 
 airgap() {
-    qvm-firewall "$qube" del accept
     qvm-firewall "$qube" add drop
+    qvm-firewall "$qube" del accept
     qvm-prefs "$qube" netvm "$netvm"
 }
 
 break_airgap() {
     echo_info "Breaking air gap so Windows can connect to the Internet..."
-    qvm-firewall "$qube" del drop
     qvm-firewall "$qube" add accept
+    qvm-firewall "$qube" del drop
 }
 
 is_dom0() {
