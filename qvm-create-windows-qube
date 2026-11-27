@@ -319,6 +319,7 @@ for (( counter = 1; counter <= count; counter++ )); do
     qvm-prefs "$qube" maxmem 0 # Disable currently unstable Qubes memory manager
     qvm-prefs "$qube" kernel ""
     qvm-prefs "$qube" qrexec_timeout 999999 # Windows startup can take longer, especially if a chkdsk is performed. Also, to account for the duration of a Windows update
+    qvm-prefs "$qube" shutdown_timeout 600 # Give it some time, especially if updates happen
     qvm-features "$qube" video-model cirrus
     qvm-volume extend "$qube:root" "$disk_size"GiB
     qvm-volume extend "$qube:private" 10GiB # Minimum starting with newer versions of Windows 10
