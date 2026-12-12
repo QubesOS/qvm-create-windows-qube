@@ -54,6 +54,16 @@ break_airgap() {
     qvm-firewall "$qube" del drop
 }
 
+cleanup_policy() {
+    [ "$policy_file" ] || return 0
+    if [ "$qubes_version" == "R4.0" ]; then
+        sed -i "/^$policy$/d" "$policy_file"
+    else
+        sudo rm -f "$policy_file"
+    fi
+    policy_file=""
+}
+
 is_dom0() {
     [ "$(hostname)" == "dom0" ]
 }
@@ -401,6 +411,9 @@ for (( counter = 1; counter <= count; counter++ )); do
     # Post QWT scripts
 
     # Temporarily update qubes.Filecopy policy for resource qube and Windows qubes only, to allow copying post QWT scripts without user interaction
+    # Remove it again on any exit, including errors and Ctrl-C
+    policy_file=""
+    trap cleanup_policy EXIT
     if [ "$qubes_version" == "R4.0" ]; then
         # For R4.0: Prepend allowing policy to existing qubes.Filecopy file
         policy="$resources_qube $qube allow"
@@ -457,13 +470,7 @@ for (( counter = 1; counter <= count; counter++ )); do
     # Clean up post scripts and remove policy
     qvm-run -q "$qube" "rmdir /s /q $post_incoming_dir\\..\\.." || true
 
-    if [ "$qubes_version" == "R4.0" ]; then
-        # For R4.0: Remove modification from policy file
-        sed -i "/^$policy$/d" "$policy_file"
-    else
-        # For R4.1 and later: Remove temporary policy file from policy.d directory
-        sudo rm -f "$policy_file"
-    fi
+    cleanup_policy
 
     echo_info "Shutting down Windows..."
     # Shutdown and wait until complete before finishing or starting next installation
